@@ -158,8 +158,11 @@ export async function reassignTask(id: string, assignedTo: string, note?: string
 
 export async function setTaskStatus(id: string, status: TaskStatus) {
   const supabase = await createClient();
-  const { error } = await supabase.from("tasks").update({ status }).eq("id", id);
+  // .neq skips the row when the status is already this value, so a no-op save
+  // (e.g. Edit with only a note added) doesn't log a bogus "Status changed".
+  const { data, error } = await supabase.from("tasks").update({ status }).eq("id", id).neq("status", status).select("id");
   if (error) throw error;
+  if (!data?.length) return;
   await logActivity(supabase, {
     entity_type: "task",
     entity_id: id,

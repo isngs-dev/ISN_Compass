@@ -47,6 +47,7 @@ export function TaskDetailDialog({
   const overdue = isTaskOverdue(task.due_date, task.status);
   const [history, setHistory] = useState<ActivityLogEntry[]>([]);
   const [loadingHistory, startLoadingHistory] = useTransition();
+  const notes = history.filter((e) => e.action === "task_note_added");
 
   useEffect(() => {
     if (!open) return;
@@ -143,6 +144,22 @@ export function TaskDetailDialog({
                 <Label htmlFor={`note-${task.id}`}>Add a Note</Label>
                 <Textarea id={`note-${task.id}`} name="note" rows={2} placeholder="Optional — recorded in this task's history" />
               </div>
+              {notes.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  <Label>Previous Notes</Label>
+                  {/* history is already sorted newest first by listActivityForEntity */}
+                  <ul className="flex max-h-48 flex-col gap-2 overflow-y-auto">
+                    {notes.map((n) => (
+                      <li key={n.id} className="rounded-md border px-3 py-2 text-sm">
+                        <p className="whitespace-pre-wrap">{n.description}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {n.actor} · {new Date(n.created_at).toLocaleString()}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </FormDialog>
 
             <FormDialog
