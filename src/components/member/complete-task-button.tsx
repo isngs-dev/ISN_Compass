@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { completeMyTaskAction } from "@/server/actions/my-tasks";
+import { unwrap } from "@/lib/action-result";
 
 export function CompleteTaskButton({ taskId, taskName }: { taskId: string; taskName: string }) {
   const [pending, startTransition] = useTransition();
@@ -14,7 +15,7 @@ export function CompleteTaskButton({ taskId, taskName }: { taskId: string; taskN
     if (!window.confirm(`Mark "${taskName}" as completed? The Admin will be notified.`)) return;
     startTransition(async () => {
       try {
-        await completeMyTaskAction(taskId);
+        unwrap(await completeMyTaskAction(taskId));
         toast.success("Marked as completed");
         router.refresh();
       } catch (e) {

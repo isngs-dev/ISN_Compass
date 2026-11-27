@@ -20,6 +20,7 @@ import {
 } from "@/server/actions/tasks";
 import { TaskStatusBadge, PriorityBadge } from "@/components/shared/badges";
 import { isTaskOverdue } from "@/lib/utils";
+import { unwrap } from "@/lib/action-result";
 import type { Task, TaskPriority } from "@/types/database";
 
 interface TaskRow extends Task {
@@ -103,10 +104,10 @@ function TaskRowItem({
   const router = useRouter();
   const overdue = isTaskOverdue(task.due_date, task.status);
 
-  function run(fn: () => Promise<void>, successMessage = "Updated") {
+  function run(fn: () => Promise<unknown>, successMessage = "Updated") {
     startTransition(async () => {
       try {
-        await fn();
+        unwrap(await fn());
         toast.success(successMessage);
         router.refresh();
       } catch (e) {

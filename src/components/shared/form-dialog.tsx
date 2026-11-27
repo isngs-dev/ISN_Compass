@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { unwrap } from "@/lib/action-result";
 
 export function FormDialog({
   triggerLabel,
@@ -37,7 +38,7 @@ export function FormDialog({
   async function handleSubmit(formData: FormData) {
     startTransition(async () => {
       try {
-        await action(formData);
+        unwrap(await action(formData));
         setOpen(false);
         toast.success("Saved");
         // `action` is called through this wrapper rather than bound directly as the

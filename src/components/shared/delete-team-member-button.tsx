@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { deleteTeamMemberAction } from "@/server/actions/team-members";
+import { unwrap } from "@/lib/action-result";
 
 export function DeleteTeamMemberButton({ id, name }: { id: string; name: string }) {
   const [pending, startTransition] = useTransition();
@@ -15,7 +16,7 @@ export function DeleteTeamMemberButton({ id, name }: { id: string; name: string 
   function handleConfirmed() {
     startTransition(async () => {
       try {
-        await deleteTeamMemberAction(id);
+        unwrap(await deleteTeamMemberAction(id));
         toast.success("Deleted");
         router.refresh();
       } catch (e) {

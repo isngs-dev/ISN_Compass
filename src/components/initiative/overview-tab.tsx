@@ -18,6 +18,7 @@ import {
   unarchiveInitiativeAction,
   deleteInitiativeAction,
 } from "@/server/actions/initiatives";
+import { unwrap } from "@/lib/action-result";
 import type { Initiative, InitiativeStatus } from "@/types/database";
 
 const STATUSES: InitiativeStatus[] = ["not_started", "active", "on_hold", "completed"];
@@ -39,7 +40,7 @@ export function OverviewTab({
   function handleDeleteConfirmed() {
     startTransition(async () => {
       try {
-        await deleteInitiativeAction(initiative.id);
+        unwrap(await deleteInitiativeAction(initiative.id));
         toast.success("Deleted");
         router.push("/initiatives");
       } catch (e) {
@@ -75,7 +76,7 @@ export function OverviewTab({
             onValueChange={(v) =>
               startTransition(async () => {
                 try {
-                  await setInitiativeStatusAction(initiative.id, v as InitiativeStatus);
+                  unwrap(await setInitiativeStatusAction(initiative.id, v as InitiativeStatus));
                   toast.success("Status updated");
                   router.refresh();
                 } catch (e) {
@@ -93,9 +94,13 @@ export function OverviewTab({
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                await (initiative.is_archived ? unarchiveInitiativeAction(initiative.id) : archiveInitiativeAction(initiative.id));
-                toast.success(initiative.is_archived ? "Unarchived" : "Archived");
-                router.refresh();
+                try {
+                  unwrap(await (initiative.is_archived ? unarchiveInitiativeAction(initiative.id) : archiveInitiativeAction(initiative.id)));
+                  toast.success(initiative.is_archived ? "Unarchived" : "Archived");
+                  router.refresh();
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Failed");
+                }
               })
             }
           >
